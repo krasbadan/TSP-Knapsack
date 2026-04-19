@@ -319,4 +319,32 @@ public:
 
         return global_best;
     }
+
+    Solution solveGreedy() {
+        Solution sol(n);
+        for (int i = 0; i < n; i++) {
+            sol[i] = 0;
+        }
+
+        ItemInfo* items = new ItemInfo[n];
+        for (int i = 0; i < n; i++) {
+            items[i].id = i;
+            items[i].v = val[i];
+            items[i].w = weight[i];
+            items[i].density = (weight[i] > 0) ? (double)val[i] / weight[i] : 1e300;
+        }
+        
+        std::qsort(items, n, sizeof(ItemInfo), compareItems);
+
+        int current_w = 0;
+        for (int i = 0; i < n; i++) {
+            if (current_w + items[i].w <= capacity) {
+                current_w += items[i].w;
+                sol[items[i].id] = 1;
+            }
+        }
+
+        delete[] items;
+        return sol;
+    }
 };

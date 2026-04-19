@@ -1,10 +1,10 @@
 /*
-Local search optimization, Branch and Bound, and Genetic Algorithm 
-for TSP and Knapsack problems.
+Local search optimization, Branch and Bound, Genetic Algorithm,
+and Greedy heuristic for TSP and Knapsack problems.
 
 The program determines the problem type from the input filename:
 files starting with "tsp" are treated as TSP, "ks" as Knapsack.
-For Knapsack, a solving method ("ls", "bb", or "ga") must be provided.
+For Knapsack, a solving method ("ls", "bb", "ga", or "gr") must be provided.
 
 TSP (Traveling Salesman Problem):
     Small instances (n <= 1000):
@@ -21,7 +21,7 @@ TSP (Traveling Salesman Problem):
         each iteration fast).
 
 Knapsack:
-    The program supports three different solving methods:
+    The program supports four different solving methods:
 
     1. Local Search (ls):
         Initial solution: random greedy (shuffle items, then greedily
@@ -30,8 +30,8 @@ Knapsack:
             Hamming-1: flip one bit (add or remove a single item).
             Hamming-2: swap one included item with one excluded item.
         Best-improvement: evaluates all neighbors, both Hamming-1 and -2,
-        picks the one with the highest value (or lowest penalty if overweight).
-        Infeasible solutions are penalized proportionally to the
+            picks the one with the highest value (or lowest penalty if overweight).
+            Infeasible solutions are penalized proportionally to the
             excess weight, allowing the search to pass through them
             but strongly preferring feasible ones.
 
@@ -63,6 +63,11 @@ Knapsack:
         Elitism: The absolute best individual of the current generation is 
             always copied to the next generation without modification to 
             prevent the loss of the best-found solution.
+
+    4. Greedy (gr):
+        A simple fast heuristic based on item density (value / weight).
+        Items are sorted by descending density, and each item is added
+        if it fits into the remaining capacity.
 */
 
 #include "tsp.h"
@@ -87,7 +92,7 @@ std::string getBasename(const std::string& path) {
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
-        std::cerr << "Usage: ./solver <filename> [method (ls|bb|ga) for knapsack]\n";
+        std::cerr << "Usage: ./solver <filename> [method (ls|bb|ga|gr) for knapsack]\n";
         return 1;
     }
 
@@ -110,7 +115,7 @@ int main(int argc, char* argv[]) {
                     std::cout << "  iter " << iter
                               << ", len = " << tsp.f(tour) << "\n";
             }
-            if (iter <= max_iter){
+            if (iter <= max_iter) {
                 std::cout << "Converged after " << iter << " iters\n";
             } else {
                 std::cout << "Didn't converge in 1500 iters\n";
@@ -131,7 +136,7 @@ int main(int argc, char* argv[]) {
 
     } else if (startsWith(base, "ks")) {
         if (argc < 3) {
-            std::cerr << "For knapsack, specify the method as the second argument: ls, bb, or ga\n";
+            std::cerr << "For knapsack, specify the method as the second argument: ls, bb, ga, or gr\n";
             return 1;
         }
         std::string method = argv[2];
@@ -152,8 +157,11 @@ int main(int argc, char* argv[]) {
         } else if (method == "ga") {
             std::cout << "--- Genetic Algorithm ---\n";
             best = knap.solveGA();
+        } else if (method == "gr") {
+            std::cout << "--- Greedy ---\n";
+            best = knap.solveGreedy();
         } else {
-            std::cerr << "Unknown method: " << method << ". Use ls, bb, or ga.\n";
+            std::cerr << "Unknown method: " << method << ". Use ls, bb, ga, or gr.\n";
             return 1;
         }
 
